@@ -503,6 +503,36 @@ static void renderBoomerang(daAlink_c* alink) {
     }
 }
 
+static const char* s_cachedArcName = nullptr;
+
+static void invalidateEquipmentModels() {
+    s_customBowModel = nullptr;
+    s_customQuiverModel = nullptr;
+    s_loadedQuiverType = 0;
+    s_customBottleModel = nullptr;
+    s_customHorseCallModel = nullptr;
+    s_customBoomerangModel = nullptr;
+    s_customLanternModel = nullptr;
+    s_veLanternCallbackRegistered = false;
+}
+
+// Returns false while Link's archive is being torn down or reloaded, in which case
+// nothing in the cache may be touched this frame.
+static bool syncEquipmentModelCache(daAlink_c* alink) {
+    if (alink == nullptr || alink->getClothesChangeWaitTimer() != 0) {
+        invalidateEquipmentModels();
+        s_cachedArcName = nullptr;
+        return false;
+    }
+
+    if (s_cachedArcName != alink->mArcName) {
+        invalidateEquipmentModels();
+        s_cachedArcName = alink->mArcName;
+    }
+
+    return true;
+}
+
 static bool isTitleOrMainMenu() {
     const char* stageName = dComIfGp_getStartStageName();
     if (stageName != nullptr) {
@@ -514,12 +544,17 @@ static bool isTitleOrMainMenu() {
 }
 
 static void on_alink_draw_post(ModContext*, void*, void*, void*) {
+    daAlink_c* alink = static_cast<daAlink_c*>(dComIfGp_getPlayer(0));
+
+    if (!syncEquipmentModelCache(alink)) {
+        return;
+    }
+
     if (!g_configVisibleEquipmentEnabled || isTitleOrMainMenu()) {
         return;
     }
 
-    daAlink_c* alink = static_cast<daAlink_c*>(dComIfGp_getPlayer(0));
-    if (!alink || !alink->mpLinkModel || alink->mpLinkModel->getModelData() == nullptr || isWolfOrTransforming(alink)) {
+    if (!alink->mpLinkModel || alink->mpLinkModel->getModelData() == nullptr || isWolfOrTransforming(alink)) {
         return;
     }
 
@@ -541,16 +576,8 @@ static void on_alink_draw_post(ModContext*, void*, void*, void*) {
 }
 
 ModResult init_visible_equipment(const HookService* hook_svc, ModError*) {
-    s_customBowModel = nullptr;
-
-    s_customQuiverModel = nullptr;
-    s_loadedQuiverType = 0;
-
-    s_customBottleModel = nullptr;
-
-    s_customHorseCallModel = nullptr;
-
-    s_customLanternModel = nullptr;
+    invalidateEquipmentModels();
+    s_cachedArcName = nullptr;
 
     if (hook_svc) {
         mods::hook_add_post<AlinkDrawHook>(hook_svc, on_alink_draw_post);
@@ -562,12 +589,17 @@ void update_visible_equipment(const LogService* log_svc, ModContext* mod_ctx) {
     s_logSvc = log_svc;
     s_modCtx = mod_ctx;
 
+    daAlink_c* alink = static_cast<daAlink_c*>(dComIfGp_getPlayer(0));
+
+    if (!syncEquipmentModelCache(alink)) {
+        return;
+    }
+
     if (!g_configVisibleEquipmentEnabled || isTitleOrMainMenu()) {
         return;
     }
 
-    daAlink_c* alink = static_cast<daAlink_c*>(dComIfGp_getPlayer(0));
-    if (!alink || !alink->mpLinkModel || isWolfOrTransforming(alink)) {
+    if (!alink->mpLinkModel || isWolfOrTransforming(alink)) {
         return;
     }
 
@@ -592,16 +624,6 @@ void draw_visible_equipment(const LogService*, ModContext*) {
 }
 
 void shutdown_visible_equipment() {
-    s_customBowModel = nullptr;
-
-    s_customQuiverModel = nullptr;
-    s_loadedQuiverType = 0;
-
-    s_customBottleModel = nullptr;
-
-    s_customHorseCallModel = nullptr;
-
-    s_customBoomerangModel = nullptr;
-
-    s_customLanternModel = nullptr;
+    invalidateEquipmentModels();
+    s_cachedArcName = nullptr;
 }
