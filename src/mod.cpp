@@ -267,7 +267,7 @@ static ModResult build_mod_ui_panel(ModContext*, UiElementHandle panel, void*, M
 
     // --- Section 4: Custom Z Button ---
     svc_ui->pane_add_section(mod_ctx, panel, "Custom Z Button");
-    svc_ui->pane_add_text(mod_ctx, panel, "Allows assigning inventory items to the Z button and moves Midna calls to D-Pad Left.", nullptr);
+    svc_ui->pane_add_text(mod_ctx, panel, "Allows assigning inventory items to the Z button and moves Midna calls to D-Pad Left. Change requires restart.", nullptr);
     if (s_varCustomZButton != 0) {
         UiControlDesc ctrlZ = UI_CONTROL_DESC_INIT;
         ctrlZ.kind = UI_CONTROL_TOGGLE;

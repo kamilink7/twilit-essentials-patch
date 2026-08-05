@@ -1643,6 +1643,8 @@ static void on_meter2_draw_draw_post(ModContext*, void* args, void*, void*) {
 }
 
 ModResult init_custom_z_button(const HookService* hook_svc, ModError*) {
+    if (!hook_svc || !g_configCustomZButtonEnabled)
+        return MOD_OK;
     if (hook_svc) {
         mods::hook_add_post<PadReadHook>(hook_svc, on_pad_read_post);
         mods::hook_add_pre<SetActiveCursorHook>(hook_svc, on_set_active_cursor_pre);
@@ -1669,6 +1671,9 @@ ModResult init_custom_z_button(const HookService* hook_svc, ModError*) {
 }
 
 void update_custom_z_button(const LogService* log_svc, ModContext* mod_ctx) {
+    if (!g_configCustomZButtonEnabled)
+        return;
+
     s_logSvc = log_svc;
     s_modCtx = mod_ctx;
 
