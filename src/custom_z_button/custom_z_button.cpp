@@ -380,6 +380,9 @@ static void update_midna_pane(dMeter2Draw_c* draw) {
 }
 
 static void update_z_item_texture(dMeter2Draw_c* draw) {
+    if (!g_configCustomZButtonEnabled) {
+        return;
+    }
     if (draw == nullptr) {
         if (g_meter2_info.getMeterClass() != nullptr) {
             draw = g_meter2_info.getMeterClass()->getMeterDrawPtr();
