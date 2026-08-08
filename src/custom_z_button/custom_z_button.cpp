@@ -128,7 +128,7 @@ static u8& get_ring_y_button_slot(dMenu_Ring_c* ring) {
     return ring->mYButtonSlot;
 }
 static u8& get_ring_z_button_slot(dMenu_Ring_c* ring) {
-    return ring->mZButtonSlot;
+    return ring->field_0x6ac;
 }
 static u8* get_ring_field_0x6b4(dMenu_Ring_c* ring) {
     return ring->field_0x6b4;
@@ -164,7 +164,7 @@ static void trigger_ring_item_slide_z(dMenu_Ring_c* ring, u8 itemNo) {
     if (!ring) return;
     ring->setSelectItem(2, itemNo);
     u8 currentSlot = ring->mCurrentSlot;
-    ring->mZButtonSlot = currentSlot;
+    ring->field_0x6ac = currentSlot;
     ring->field_0x518[2] = ring->mItemSlotPosX[currentSlot];
     ring->field_0x528[2] = ring->mItemSlotPosY[currentSlot];
     ring->field_0x538[2] = g_ringHIO.mSelectItemScale;
