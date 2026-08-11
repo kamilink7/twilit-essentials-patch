@@ -2,8 +2,21 @@ cmake_minimum_required(VERSION 3.26)
 project(dusklight_twilit_essentials CXX)
 
 # The Dusklight version to build against: a release tag (e.g. "v1.5.0") or a commit SHA.
+# Changed to be the Lazy Tweaks fork
 if (NOT DUSKLIGHT_VERSION)
-    set(DUSKLIGHT_VERSION "8caab1a6ba4aad5513bc9fe402a76dce53964e9c")
+    set(DUSKLIGHT_VERSION "02d0017b643f73af0abb1413edb1e9aa9af95ca4")
+endif ()
+
+if (WIN32 AND NOT DUSK_GAME_EXE)
+    foreach (_preset windows-msvc-relwithdebinfo windows-clang-relwithdebinfo)
+        set(_implib "$ENV{USERPROFILE}/dusklight/build/${_preset}/dusklight_imports.lib")
+        if (EXISTS "${_implib}")
+            set(DUSK_GAME_EXE "${_implib}"
+                    CACHE FILEPATH "Game binary or link stub mods link against" FORCE)
+            message(STATUS "Dusklight: linking against local fork import library ${_implib}")
+            break()
+        endif ()
+    endforeach ()
 endif ()
 
 # Fetches the Dusklight sources into ./dusklight and provides DUSKLIGHT_DIR.
