@@ -7,18 +7,6 @@ if (NOT DUSKLIGHT_VERSION)
     set(DUSKLIGHT_VERSION "95889e95cb5b6b48f6698808a4ca68c5fc8bb86e")
 endif ()
 
-if (WIN32 AND NOT DUSK_GAME_EXE)
-    foreach (_preset windows-msvc-relwithdebinfo windows-clang-relwithdebinfo)
-        set(_implib "$ENV{USERPROFILE}/dusklight/build/${_preset}/dusklight_imports.lib")
-        if (EXISTS "${_implib}")
-            set(DUSK_GAME_EXE "${_implib}"
-                    CACHE FILEPATH "Game binary or link stub mods link against" FORCE)
-            message(STATUS "Dusklight: linking against local fork import library ${_implib}")
-            break()
-        endif ()
-    endforeach ()
-endif ()
-
 # Fetches the Dusklight sources into ./dusklight and provides DUSKLIGHT_DIR.
 # Use -DDUSKLIGHT_DIR= to point at an existing Dusklight checkout.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/FetchDusklight.cmake")
