@@ -12,7 +12,7 @@ ModResult init_z_button(const HookService* hook_svc, const LogService* log_svc, 
     g_zLogSvc = log_svc;
     g_zModCtx = mod_ctx;
 
-    if (!hook_svc)
+    if (!hook_svc || !g_configCustomZButtonEnabled)
         return MOD_OK;
 
     mods::hook::add_post<PadReadHook>(hook_svc, on_pad_read_post);
