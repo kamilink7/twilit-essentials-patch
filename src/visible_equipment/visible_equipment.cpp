@@ -509,36 +509,6 @@ static bool syncEquipmentModelCache(daAlink_c *alink) {
   return true;
 }
 
-static const char* s_cachedArcName = nullptr;
-
-static void invalidateEquipmentModels() {
-    s_customBowModel = nullptr;
-    s_customQuiverModel = nullptr;
-    s_loadedQuiverType = 0;
-    s_customBottleModel = nullptr;
-    s_customHorseCallModel = nullptr;
-    s_customBoomerangModel = nullptr;
-    s_customLanternModel = nullptr;
-    s_veLanternCallbackRegistered = false;
-}
-
-// Returns false while Link's archive is being torn down or reloaded, in which case
-// nothing in the cache may be touched this frame.
-static bool syncEquipmentModelCache(daAlink_c* alink) {
-    if (alink == nullptr || alink->getClothesChangeWaitTimer() != 0) {
-        invalidateEquipmentModels();
-        s_cachedArcName = nullptr;
-        return false;
-    }
-
-    if (s_cachedArcName != alink->mArcName) {
-        invalidateEquipmentModels();
-        s_cachedArcName = alink->mArcName;
-    }
-
-    return true;
-}
-
 static bool isTitleOrMainMenu() {
   const char *stageName = dComIfGp_getStartStageName();
   if (stageName != nullptr) {

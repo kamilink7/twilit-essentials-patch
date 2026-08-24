@@ -4,7 +4,7 @@ project(dusklight_twilit_essentials CXX)
 # The Dusklight version to build against: a release tag (e.g. "v1.5.0") or a commit SHA.
 # Changed to be the Lazy Tweaks fork
 if (NOT DUSKLIGHT_VERSION)
-    set(DUSKLIGHT_VERSION "f8096a3971680f4680297a562806c049cf2a454e")
+    set(DUSKLIGHT_VERSION "0c03cf32ba409f8f5ac1f0786756a80fd8f90cf0")
 endif ()
 
 # Fetches the Dusklight sources into ./dusklight and provides DUSKLIGHT_DIR.
