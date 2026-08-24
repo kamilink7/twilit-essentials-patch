@@ -128,7 +128,7 @@ static u8& get_ring_y_button_slot(dMenu_Ring_c* ring) {
     return ring->mYButtonSlot;
 }
 static u8& get_ring_z_button_slot(dMenu_Ring_c* ring) {
-    return ring->mZButtonSlot;
+    return ring->field_0x6ac;
 }
 static u8* get_ring_field_0x6b4(dMenu_Ring_c* ring) {
     return ring->field_0x6b4;
@@ -164,7 +164,7 @@ static void trigger_ring_item_slide_z(dMenu_Ring_c* ring, u8 itemNo) {
     if (!ring) return;
     ring->setSelectItem(2, itemNo);
     u8 currentSlot = ring->mCurrentSlot;
-    ring->mZButtonSlot = currentSlot;
+    ring->field_0x6ac = currentSlot;
     ring->field_0x518[2] = ring->mItemSlotPosX[currentSlot];
     ring->field_0x528[2] = ring->mItemSlotPosY[currentSlot];
     ring->field_0x538[2] = g_ringHIO.mSelectItemScale;
@@ -380,9 +380,6 @@ static void update_midna_pane(dMeter2Draw_c* draw) {
 }
 
 static void update_z_item_texture(dMeter2Draw_c* draw) {
-    if (!g_configCustomZButtonEnabled) {
-        return;
-    }
     if (draw == nullptr) {
         if (g_meter2_info.getMeterClass() != nullptr) {
             draw = g_meter2_info.getMeterClass()->getMeterDrawPtr();
@@ -1643,8 +1640,6 @@ static void on_meter2_draw_draw_post(ModContext*, void* args, void*, void*) {
 }
 
 ModResult init_custom_z_button(const HookService* hook_svc, ModError*) {
-    if (!hook_svc || !g_configCustomZButtonEnabled)
-        return MOD_OK;
     if (hook_svc) {
         mods::hook_add_post<PadReadHook>(hook_svc, on_pad_read_post);
         mods::hook_add_pre<SetActiveCursorHook>(hook_svc, on_set_active_cursor_pre);
@@ -1671,9 +1666,6 @@ ModResult init_custom_z_button(const HookService* hook_svc, ModError*) {
 }
 
 void update_custom_z_button(const LogService* log_svc, ModContext* mod_ctx) {
-    if (!g_configCustomZButtonEnabled)
-        return;
-
     s_logSvc = log_svc;
     s_modCtx = mod_ctx;
 
