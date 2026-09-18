@@ -3,7 +3,7 @@ project(dusklight_twilit_essentials CXX)
 
 # The Dusklight version to build against: a release tag (e.g. "v1.5.0") or a commit SHA.
 if (NOT DUSKLIGHT_VERSION)
-    set(DUSKLIGHT_VERSION "6eac903b137404a7c6103ed534ab5d7b65bcdcfd")
+    set(DUSKLIGHT_VERSION "8b70a4477b8a5331d8bda1bfd6b095c65880c856")
 endif ()
 
 # Fetches the Dusklight sources into ./dusklight and provides DUSKLIGHT_DIR.
@@ -25,7 +25,6 @@ add_mod(dusklight_twilit_essentials
             src/mod.cpp
             src/hp_bars/hp_bars.cpp
             src/visible_equipment/visible_equipment.cpp
-            src/z_button/z_button.cpp
             src/horse_call/horse_call.cpp
             src/sheathed_spin/sheathed_spin.cpp
             src/puppet_zelda_pattern/puppet_zelda_pattern.cpp

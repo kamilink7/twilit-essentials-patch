@@ -1,6 +1,5 @@
 #include "collection_nav.hpp"
 
-#include "../z_button/z_button.hpp"
 #include "f_pc/f_pc_profile_lst.h"
 
 HookAction on_get_item_tag_pre(ModContext*, void* args, void* ret, void*) {

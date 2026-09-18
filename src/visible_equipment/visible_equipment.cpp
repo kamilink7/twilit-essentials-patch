@@ -13,7 +13,6 @@
 #include "mods/api.h"
 #include "mods/svc/hook.hpp"
 #include "mods/svc/log.h"
-#include "../z_button/z_button.hpp"
 #include <cstdio>
 #include <cstring>
 

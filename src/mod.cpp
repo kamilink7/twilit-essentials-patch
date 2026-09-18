@@ -1,6 +1,5 @@
 #include "hp_bars/hp_bars.hpp"
 #include "visible_equipment/visible_equipment.hpp"
-#include "z_button/z_button.hpp"
 #include "horse_call/horse_call.hpp"
 #include "sheathed_spin/sheathed_spin.hpp"
 #include "puppet_zelda_pattern/puppet_zelda_pattern.hpp"
@@ -324,21 +323,6 @@ static void on_damage_numbers_changed(ModContext*, ConfigVarHandle, const Config
     }
 }
 
-static void on_custom_z_button_changed(ModContext*, ConfigVarHandle, const ConfigVarValue* value, const ConfigVarValue*, void*) {
-    if (value) {
-        if (isNativeZButtonEngine()) {
-            g_configCustomZButtonEnabled = false;
-            g_configZButtonEnabled = false;
-            return;
-        }
-        g_configCustomZButtonEnabled = value->bool_value;
-        g_configZButtonEnabled = value->bool_value;
-        if (svc_log) {
-            svc_log->info(mod_ctx, value->bool_value ? "[ZButton] Mod enabled by user" : "[ZButton] Mod disabled by user");
-        }
-    }
-}
-
 static void on_dpad_horse_call_changed(ModContext*, ConfigVarHandle, const ConfigVarValue* value, const ConfigVarValue*, void*) {
     if (value) {
         g_configDpadHorseCallEnabled = value->bool_value;
@@ -522,22 +506,6 @@ static ModResult build_mod_ui_panel(ModContext*, UiElementHandle panel, void*, M
         ctrlQuiverBelt.config_var = s_varVisibleEquipQuiverOnBelt;
         ctrlQuiverBelt.is_disabled = is_visible_equip_sub_disabled;
         svc_ui->pane_add_control(mod_ctx, panel, &ctrlQuiverBelt, nullptr);
-    }
-
-    // Z Button
-    svc_ui->pane_add_section(mod_ctx, panel, "Z Button Item Slot");
-    if (isNativeZButtonEngine()) {
-        svc_ui->pane_add_rml(mod_ctx, panel, "<span style=\"color: #a8bcd4;\">This Dusklight build (Lazy Tweaks) already provides 3-slot Z-button support natively in the engine.</span>", nullptr);
-    } else {
-        svc_ui->pane_add_text(mod_ctx, panel, "Assign items to Z with a 3rd wheel slot. Midna calls move to D-Pad Left.\n(Note: Restart game after toggling this).", nullptr);
-        if (s_varCustomZButton != 0) {
-            UiControlDesc ctrlZ = UI_CONTROL_DESC_INIT;
-            ctrlZ.kind = UI_CONTROL_TOGGLE;
-            ctrlZ.label = "Enabled";
-            ctrlZ.binding = UI_BINDING_CONFIG_VAR;
-            ctrlZ.config_var = s_varCustomZButton;
-            svc_ui->pane_add_control(mod_ctx, panel, &ctrlZ, nullptr);
-        }
     }
 
     // Horse Call
@@ -739,19 +707,6 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
             svc_config->subscribe(mod_ctx, s_varVisibleEquipQuiverOnBelt, on_visible_equip_quiver_on_belt_changed, nullptr, nullptr);
         }
 
-        ConfigVarDesc descZ = CONFIG_VAR_DESC_INIT;
-        descZ.name = "customZButtonEnabled";
-        descZ.type = CONFIG_VAR_BOOL;
-        descZ.default_bool = false;
-        if (svc_config->register_var(mod_ctx, &descZ, &s_varCustomZButton) == MOD_OK) {
-            svc_config->get_bool(mod_ctx, s_varCustomZButton, &g_configCustomZButtonEnabled);
-            if (isNativeZButtonEngine()) {
-                g_configCustomZButtonEnabled = false;
-            }
-            g_configZButtonEnabled = g_configCustomZButtonEnabled;
-            svc_config->subscribe(mod_ctx, s_varCustomZButton, on_custom_z_button_changed, nullptr, nullptr);
-        }
-
         ConfigVarDesc descHorse = CONFIG_VAR_DESC_INIT;
         descHorse.name = "dpadHorseCallEnabled";
         descHorse.type = CONFIG_VAR_BOOL;
@@ -861,7 +816,6 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
 
     init_hp_bars(svc_hook, error);
     init_visible_equipment(svc_hook, error);
-    init_z_button(svc_hook, svc_log, mod_ctx, error);
     init_horse_call(svc_hook, error);
     init_sheathed_spin(svc_hook);
     init_puppet_zelda_pattern(svc_hook, error);
@@ -876,7 +830,6 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
 MOD_EXPORT ModResult mod_update(ModError*) {
     update_hp_bars(svc_log, mod_ctx);
     update_visible_equipment(svc_log, mod_ctx);
-    update_z_button(svc_log, mod_ctx);
     update_horse_call(svc_log, mod_ctx);
     update_sheathed_spin(svc_log, mod_ctx);
     update_puppet_zelda_pattern(svc_log, mod_ctx);
@@ -889,7 +842,6 @@ MOD_EXPORT ModResult mod_shutdown(ModError*) {
     s_titleModActive = false;
     shutdown_hp_bars();
     shutdown_visible_equipment();
-    shutdown_z_button();
     shutdown_horse_call();
     shutdown_update_service();
     shutdown_collection_menu();
